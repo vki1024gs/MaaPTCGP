@@ -170,6 +170,87 @@
             }
         }
     },
+    "BattleRepeat_PrepareFlow": {
+        "next": [
+            "[JumpBack]BattleRepeat_EnableAuto",
+            "BattleRepeat_ClickBattle"
+        ],
+        "on_error": [
+            "Battle_AbortUnverifiedEnd"
+        ]
+    },
+    "BattleRepeat_PrepareVisible": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "RandomBattle_Selected"
+                ]
+            }
+        },
+        "pre_wait_freezes": 300,
+        "next": [
+            "BattleRepeat_PrepareFlow"
+        ]
+    },
+    "BattleRepeat_EnableAuto": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BattleRepeat_PrepareVisible",
+                    "RandomBattle_SelectAuto"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_wait_freezes": 300,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "post_wait_freezes": 300
+    },
+    "BattleRepeat_AutoOnVisible": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    602,
+                    1140,
+                    107,
+                    116
+                ],
+                "template": [
+                    "Battle/AutoON.png"
+                ]
+            }
+        }
+    },
+    "BattleRepeat_ClickBattle": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BattleRepeat_PrepareVisible",
+                    "BattleRepeat_AutoOnVisible"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_wait_freezes": 300,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": [
+            "Battle_Start"
+        ]
+    },
     "Utils_SwipeUpFinish": {},
     "Utils_SwipeUpToSend": {
         "recognition": {

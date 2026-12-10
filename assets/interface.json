@@ -7,7 +7,7 @@
     "welcome": "$welcome.file",
     "icon": "locales/MaaPTCGP-Tiny.png",
     "github": "https://github.com/vki1024gs/MaaPTCGP",
-    "version": "v0.3.6",
+    "version": "v0.3.7",
     "controller": [
         {
             "name": "ADB",
@@ -80,6 +80,7 @@
         "tasks/DailyMissions.json",
         "tasks/preset/Utility.json",
         "tasks/SkipPackOpening.json",
+        "tasks/BattleRepeat.json",
         "tasks/MissionRedDotCleaner.json"
     ]
 }

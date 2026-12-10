@@ -81,7 +81,8 @@
         "post_delay": 1000,
         "timeout": 5000,
         "next": [
-            "[JumpBack]Common_CancelClick",
+            "[JumpBack]PackOpening_SpecialPackPromptFlow",
+            "PackOpening_Finished",
             "PackSelect_PackPageFlow"
         ],
         "on_error": [

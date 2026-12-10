@@ -16,11 +16,36 @@
                 "DailyRoutine"
             ],
             "option": [
-                "PackChoice"
+                "PackChoice",
+                "WeeklySpecialPack"
             ]
         }
     ],
     "option": {
+        "WeeklySpecialPack": {
+            "type": "switch",
+            "label": "$option.WeeklySpecialPack.label",
+            "description": "$option.WeeklySpecialPack.description",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "No",
+                    "label": "$option.WeeklySpecialPack.No.label"
+                },
+                {
+                    "name": "Yes",
+                    "label": "$option.WeeklySpecialPack.Yes.label",
+                    "pipeline_override": {
+                        "PackOpening_SpecialPackActionFlow": {
+                            "next": ["PackOpening_ClickSpecialPackOk"]
+                        },
+                        "PackOpening_SwipePack": {
+                            "max_hit": 4
+                        }
+                    }
+                }
+            ]
+        },
         "PackChoice": {
             "type": "select",
             "label": "$option.PackChoice.label",

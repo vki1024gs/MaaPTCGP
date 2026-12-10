@@ -59,6 +59,7 @@
         "post_delay": 500,
         "next": [
             "[JumpBack]Common_ClickSkip",
+            "[JumpBack]Common_ClickOkMID",
             "[JumpBack]Common_ContinueClick",
             "Mail_GetCardsThx",
             "Mail_NoGiftCloseGiftBox"
@@ -83,6 +84,7 @@
             "type": "Click"
         },
         "next": [
+            "[JumpBack]Common_ContinueClick",
             "[JumpBack]Common_CloseClick",
             "Mail_NoRedDotEnd",
             "Mail_NoGiftCloseGiftBox"

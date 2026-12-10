@@ -24,9 +24,10 @@
         },
         "rate_limit": 300,
         "next": [
+            "PackOpening_Finished",
             "PackOpening_FinishFlow",
             "Interaction_AddCollSKIP",
-            "[JumpBack]Common_CancelClick"
+            "[JumpBack]PackOpening_SpecialPackPromptFlow"
         ]
     },
     "PackOpening_AfterSkipFlow": {
@@ -37,6 +38,30 @@
         ],
         "on_error": [
             "PackOpening_RareAnimationWait"
+        ]
+    },
+    "PackOpening_ClickSpecialPackOk": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    390,
+                    825,
+                    260,
+                    100
+                ],
+                "expected": [
+                    "^OK$"
+                ]
+            }
+        },
+        "pre_wait_freezes": 300,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 3000,
+        "next": [
+            "PackOpening_SpecialPackReady"
         ]
     },
     "PackOpening_EnterTearPack": {
@@ -78,7 +103,8 @@
         "timeout": 5000,
         "rate_limit": 300,
         "next": [
-            "[JumpBack]Common_CancelClick",
+            "[JumpBack]PackOpening_SpecialPackPromptFlow",
+            "PackOpening_Finished",
             "PackOpening_FinishedWithPackRemain",
             "PackOpening_FinishedWithNoPack"
         ],
@@ -115,7 +141,7 @@
             "[JumpBack]Common_ReturnClick",
             "PackOpening_Finished",
             "PackOpening_LevelUpOk",
-            "[JumpBack]Common_CancelClick"
+            "[JumpBack]PackOpening_SpecialPackPromptFlow"
         ]
     },
     "PackOpening_FinishedWithPackRemain": {
@@ -207,6 +233,80 @@
         "pre_delay": 15000,
         "next": [
             "PackOpening_AfterSkipFlow"
+        ]
+    },
+    "PackOpening_SpecialPackActionFlow": {
+        "next": [
+            "Common_CancelClick"
+        ],
+        "on_error": [
+            "Common_CancelClick"
+        ]
+    },
+    "PackOpening_SpecialPackConfirmFlow": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    160,
+                    640,
+                    410,
+                    160
+                ],
+                "expected": [
+                    "特別包"
+                ]
+            }
+        },
+        "next": [
+            "PackOpening_SpecialPackActionFlow"
+        ]
+    },
+    "PackOpening_SpecialPackPromptFlow": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "Common_CancelClick"
+                ]
+            }
+        },
+        "timeout": 4000,
+        "next": [
+            "PackOpening_SpecialPackConfirmFlow"
+        ],
+        "on_error": [
+            "Common_CancelClick"
+        ]
+    },
+    "PackOpening_SpecialPackReady": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    25,
+                    1060,
+                    235,
+                    95
+                ],
+                "expected": [
+                    "提供內容"
+                ],
+                "threshold": 0.85
+            }
+        },
+        "pre_wait_freezes": 600,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    360,
+                    780
+                ]
+            }
+        },
+        "next": [
+            "PackSelect_ConfirmOpenButton"
         ]
     },
     "PackOpening_SwipePack": {

@@ -25,21 +25,31 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework)
 ### 📆 Daily
 
 - 📬 Claim gift box mail rewards
+
 - 🎴 Open daily packs<br>
-  <sub>Supports favorite pack selection</sub>
+  <sub>Supports favorite pack selection and automatic opening of the weekly First Partners special pack</sub>
+
 - 🎟️ Claim the daily free shop ticket
+
 - 🔮 Wonder Picks<br>
   <sub>Search for 2-star card and Want It targets</sub>
+
 - ⚔️ Event, random, and step-up battles<br>
   <sub>Supports rerun PROMO drop events, Random Battle mission rewards and Elite PROMO repeat battles, event battle point recovery, and recommended deck selection</sub>
+
 - 🎁 Share cards<br>
   <sub>Prioritize wanted cards and latest Card Dex completion, with a 4-diamond fallback and an option to keep at least 2 copies</sub>
+
 - 📋 Claim daily mission rewards
 
 ### 🛠️ Utility
 
+- ⚔️ Repeat battles<br>
+  <sub>Start from the battle preparation screen and repeatedly challenge the current opponent until manually stopped</sub>
+
 - ⏩ Skip pack opening<br>
   <sub>Skip animations and register cards</sub>
+
 - 📌 Auto-claim task rewards<br>
   <sub>In development and may be unstable</sub>
 

@@ -1,0 +1,25 @@
+{
+    "task": [
+        {
+            "name": "BattleRepeat",
+            "label": "$task.BattleRepeat.label",
+            "description": "$task.BattleRepeat.description",
+            "entry": "BattleRepeat_PrepareFlow",
+            "controller": ["ADB"],
+            "resource": ["Default", "Dev"],
+            "group": ["utility"],
+            "pipeline_override": {
+                "Battle_EndResultFlow": {
+                    "next": [
+                        "BattleRepeat_PrepareVisible",
+                        "[JumpBack]Battle_EndResultClick",
+                        "[JumpBack]Battle_MissionClearClick",
+                        "[JumpBack]Common_ContinueClick",
+                        "[JumpBack]Common_ClickOkMID"
+                    ],
+                    "on_error": ["Battle_AbortUnverifiedEnd"]
+                }
+            }
+        }
+    ]
+}
