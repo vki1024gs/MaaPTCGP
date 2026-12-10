@@ -5,6 +5,9 @@ permissions:
   pull-requests: read
 
 env:
+  # Windows runners otherwise use a legacy encoding for redirected Python logs.
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
   # 发布产物上传模式：
   # - direct：各平台 job 直接上传到 GitHub Release Assets，不占 Actions artifact quota
   # - artifact：使用 Actions artifacts 在 job 间中转，最后统一发布
