@@ -67,6 +67,7 @@ The MaaCommonAssets source files must already be available. If the destination d
 | --- | --- |
 | `install.py` | Assemble and validate the desktop `install/`, copying executables, resources, tasks, translations, and OCR models |
 | `requirements.txt` | Python dependencies for packaging and Schema validation |
+| `runtime_dependencies.py` | Resolve stable releases, verify runtime downloads, fetch matching schemas, and write the version manifest |
 | `validate_schema.py` | Validate resource, interface, and task JSON/JSONC against schemas; also available for manual developer checks |
 | `package_macos_dmg.sh` | Wrap an install directory in an ad-hoc signed `.app` and DMG on macOS; requires `create-dmg` |
 | `maa_adb_autoconnect_macos.sh` | Packaged as macOS `bin/maa-adb-autoconnect`; MXU runs it when the user enables the corresponding option |
@@ -75,6 +76,8 @@ The MaaCommonAssets source files must already be available. If the destination d
 python3 -m pip install -r tools/ci/requirements.txt
 python3 tools/ci/validate_schema.py --schema-dir deps/tools --resource-dirs assets/resource --interface-files assets/interface.json --task-dirs assets/tasks
 ```
+
+Each CI run resolves the latest stable MaaFramework and MXU releases once and shares the selection across platforms. Downloads get up to five attempts with a fixed five-second retry interval, checking size and upstream SHA-256 when available. Schemas come from the selected MaaFramework tag while retaining project extensions. Packages include `runtime-versions.json` with only the project, MaaFramework, and MXU versions: no local paths, device information, credentials, or private commit details. There are no scheduled updates.
 
 Release packaging example (prepare `MXU/`, `deps/`, and resources at the repository root first):
 

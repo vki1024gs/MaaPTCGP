@@ -5,11 +5,6 @@ permissions:
   pull-requests: read
 
 env:
-  # 版本控制：
-  # - 设置 VERSION 为空字符串时，下载 latest 版本
-  # - 设置 VERSION 为具体版本号时（如 v1.2.3），下载指定版本
-  MAAFW_VERSION: ""
-  MXU_VERSION: "v2.8.0"
   # 发布产物上传模式：
   # - direct：各平台 job 直接上传到 GitHub Release Assets，不占 Actions artifact quota
   # - artifact：使用 Actions artifacts 在 job 间中转，最后统一发布
@@ -46,6 +41,16 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve latest stable runtimes once
+        id: runtimes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/ci/runtime_dependencies.py resolve
+
       - id: set_tag
         run: |
           # 检查标签格式
@@ -81,10 +86,30 @@ jobs:
       is_release: ${{ steps.set_tag.outputs.is_release }}
       is_prerelease: ${{ steps.set_tag.outputs.is_prerelease }}
       upload_mode: ${{ steps.set_tag.outputs.upload_mode }}
+      maafw_version: ${{ steps.runtimes.outputs.maafw_version }}
+      mxu_version: ${{ steps.runtimes.outputs.mxu_version }}
+
+  validate_runtime:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate with the selected MaaFramework schema
+        env:
+          MAAFW_VERSION: ${{ needs.meta.outputs.maafw_version }}
+        run: |
+          python -m pip install -r tools/ci/requirements.txt
+          python -m unittest discover -s tools/checks -p 'test_runtime_dependencies.py'
+          python tools/ci/runtime_dependencies.py schema --version "$MAAFW_VERSION"
+          python tools/checks/check_i18n.py
+          python tools/ci/validate_schema.py --schema-dir build/runtime-schema --resource-dirs assets/resource --interface-files assets/interface.json --task-dirs assets/tasks
 
   release_direct:
     if: ${{ needs.meta.outputs.is_release == 'true' && needs.meta.outputs.upload_mode == 'direct' }}
-    needs: [meta, changelog]
+    needs: [meta, changelog, validate_runtime]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -127,8 +152,11 @@ jobs:
           prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
 
   build_and_install:
-    needs: [meta, release_direct]
-    if: ${{ always() && needs.meta.result == 'success' && (needs.meta.outputs.is_release != 'true' || needs.meta.outputs.upload_mode != 'direct' || needs.release_direct.result == 'success') }}
+    needs: [meta, validate_runtime, release_direct]
+    if: ${{ always() && needs.meta.result == 'success' && needs.validate_runtime.result == 'success' && (needs.meta.outputs.is_release != 'true' || needs.meta.outputs.upload_mode != 'direct' || needs.release_direct.result == 'success') }}
+    env:
+      MAAFW_VERSION: ${{ needs.meta.outputs.maafw_version }}
+      MXU_VERSION: ${{ needs.meta.outputs.mxu_version }}
     runs-on: ${{ matrix.os == 'win' && 'windows-latest' || matrix.os == 'macos' && 'macos-latest' || 'ubuntu-latest' }}
     strategy:
       matrix:
@@ -150,45 +178,33 @@ jobs:
         with:
           submodules: true
 
-      - name: Download MaaFramework
-        uses: robinraju/release-downloader@v1
+      - uses: actions/setup-python@v5
         with:
-          repository: MaaXYZ/MaaFramework
-          fileName: "MAA-${{ matrix.os }}-${{ matrix.arch }}*"
-          latest: ${{ env.MAAFW_VERSION == '' }}
-          tag: ${{ env.MAAFW_VERSION }}
-          out-file-path: "deps"
-          extract: true
+          python-version: "3.12"
 
-      - name: Download MXU
-        id: download_mxu
-        uses: robinraju/release-downloader@v1
-        with:
-          repository: MistEO/MXU
-          fileName: "*${{ matrix.os }}-${{ matrix.arch }}*"
-          latest: ${{ env.MXU_VERSION == '' }}
-          tag: ${{ env.MXU_VERSION }}
-          out-file-path: "MXU"
-          extract: true
-
-      - name: Clean up MXU archive
+      - name: Download and verify selected runtimes
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          ARCHIVE_FILE_PATH="${{ fromJson(steps.download_mxu.outputs.downloaded_files)[0] }}"
-          rm -f "${ARCHIVE_FILE_PATH}"
-          echo "Archive cleanup command executed for MXU."
+          python tools/ci/runtime_dependencies.py runtime --kind maafw --version "$MAAFW_VERSION" --os "${{ matrix.os }}" --arch "${{ matrix.arch }}" --output deps
+          python tools/ci/runtime_dependencies.py runtime --kind mxu --version "$MXU_VERSION" --os "${{ matrix.os }}" --arch "${{ matrix.arch }}" --output MXU
+          python tools/ci/runtime_dependencies.py schema --version "$MAAFW_VERSION"
 
       - name: Install
         shell: bash
         run: |
           python -m pip install -r tools/ci/requirements.txt
+          python tools/ci/validate_schema.py --schema-dir build/runtime-schema --resource-dirs assets/resource --interface-files assets/interface.json --task-dirs assets/tasks
           python tools/ci/install.py ${{ needs.meta.outputs.tag }} ${{ matrix.os }} ${{ matrix.arch }}
+          python tools/ci/runtime_dependencies.py manifest --project-version "${{ needs.meta.outputs.tag }}" --maafw-version "$MAAFW_VERSION" --mxu-version "$MXU_VERSION"
 
       - name: Verify install contents
         shell: bash
         run: |
           echo "Checking install directory contents..."
           ls -la install/ | head -20
+          test -s install/runtime-versions.json
           if [ -f "install/interface.json" ]; then
             echo "interface.json found"
           else

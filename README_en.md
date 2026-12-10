@@ -56,6 +56,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework)
 ## Requirements
 
 - [MXU](https://github.com/MistEO/MXU) is the recommended graphical client
+- Packages use the latest stable MaaFramework and MXU releases available at build time; see `runtime-versions.json` for the actual versions
 - Android emulator or Android device connected through MaaFramework ADB controller
 - Game display short side configured around 720 px
 - Current recognition resources are primarily developed against Chinese game UI

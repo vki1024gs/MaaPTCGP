@@ -67,6 +67,7 @@ python3 tools/setup_ocr_model.py
 | --- | --- |
 | `install.py` | 组装并校验桌面版 `install/`，复制程序、资源、任务、翻译及 OCR 模型 |
 | `requirements.txt` | Python 打包与 Schema 校验依赖 |
+| `runtime_dependencies.py` | 查询最新正式版，下载并校验运行库，获取配套 Schema，生成版本清单 |
 | `validate_schema.py` | 校验资源、接口与任务 JSON/JSONC 的 Schema；开发者也可手动调用 |
 | `package_macos_dmg.sh` | 在 macOS 上将安装目录封装为临时签名的 `.app` 和 DMG；需要 `create-dmg` |
 | `maa_adb_autoconnect_macos.sh` | 被打包为 macOS 的 `bin/maa-adb-autoconnect`，用户启用对应选项后由 MXU 执行 |
@@ -75,6 +76,8 @@ python3 tools/setup_ocr_model.py
 python3 -m pip install -r tools/ci/requirements.txt
 python3 tools/ci/validate_schema.py --schema-dir deps/tools --resource-dirs assets/resource --interface-files assets/interface.json --task-dirs assets/tasks
 ```
+
+CI 每次运行时统一查询 MaaFramework 和 MXU 最新正式版，各平台共用这组版本。下载失败最多尝试 5 次，间隔固定为 5 秒；校验下载大小及上游提供的 SHA-256。Schema 从选定的 MaaFramework tag 获取，并保留项目自定义扩展。安装包中的 `runtime-versions.json` 只记录项目、MaaFramework 和 MXU 版本，不包含本机路径、设备信息、凭据或私有提交信息。不进行定时更新。
 
 发布打包示例（需事先准备仓库根目录的 `MXU/`、`deps/` 和资源）：
 

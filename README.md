@@ -56,6 +56,7 @@
 ## 使用前提
 
 - 推荐使用 [MXU](https://github.com/MistEO/MXU) 作为图形界面客户端
+- 安装包采用构建时最新正式版的 MaaFramework 和 MXU，实际版本见 `runtime-versions.json`
 - 通过 MaaFramework ADB 控制器连接安卓模拟器或安卓设备
 - 游戏画面短边建议配置为 720 px
 - 当前识别资源主要围绕中文游戏界面开发

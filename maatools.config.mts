@@ -2,7 +2,7 @@ import type { FullConfig } from '@nekosu/maa-tools'
 
 const config: FullConfig = {
   cwd: import.meta.dirname,
-  maaVersion: 'latest',
+  maaVersion: process.env.MAAFW_VERSION || 'latest',
   interfacePath: 'assets/interface.json',
   check: {
     override: {

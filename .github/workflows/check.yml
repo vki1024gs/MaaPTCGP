@@ -6,6 +6,9 @@ on:
       - "**"
     paths:
       - ".github/workflows/check.yml"
+      - "maatools.config.mts"
+      - "package*.json"
+      - "deps/tools/**"
       - "assets/**"
       - "**.py"
   pull_request:
@@ -13,6 +16,9 @@ on:
       - "**"
     paths:
       - ".github/workflows/check.yml"
+      - "maatools.config.mts"
+      - "package*.json"
+      - "deps/tools/**"
       - "assets/**"
       - "**.py"
   workflow_dispatch:
@@ -25,25 +31,42 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve latest stable runtimes
+        id: runtimes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/ci/runtime_dependencies.py resolve
+
       - name: Use Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Run maa-checker
+        env:
+          MAAFW_VERSION: ${{ steps.runtimes.outputs.maafw_version }}
         run: |
           npm ci
-          npx @nekosu/maa-tools check || {
+          # The checker may modify resources; isolate it from schema validation.
+          CHECK_DIR=$(mktemp -d)
+          trap 'rm -rf "$CHECK_DIR"' EXIT
+          cp -R assets maatools.config.mts package.json "$CHECK_DIR/"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$CHECK_DIR/node_modules"
+          (cd "$CHECK_DIR" && "$GITHUB_WORKSPACE/node_modules/.bin/maa-tools" check) || {
             status=$?
             echo "::warning::maa-tools reported warnings or non-blocking issues (exit ${status}); schema validation remains authoritative."
           }
 
-      - name: Install maafw
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install --upgrade maafw --pre
-
       - name: Validate JSON Schema
+        env:
+          MAAFW_VERSION: ${{ steps.runtimes.outputs.maafw_version }}
         run: |
           python -m pip install jsonschema==4.26.0 referencing==0.37.0
-          python tools/ci/validate_schema.py --schema-dir deps/tools --resource-dirs assets/resource --exclude-dirs assets/resource/announcement --interface-files assets/interface.json
+          python -m unittest discover -s tools/checks -p 'test_runtime_dependencies.py'
+          python tools/ci/runtime_dependencies.py schema --version "$MAAFW_VERSION"
+          python tools/checks/check_i18n.py
+          python tools/ci/validate_schema.py --schema-dir build/runtime-schema --resource-dirs assets/resource --exclude-dirs assets/resource/announcement --interface-files assets/interface.json --task-dirs assets/tasks
