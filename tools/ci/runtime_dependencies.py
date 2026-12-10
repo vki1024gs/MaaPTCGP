@@ -111,7 +111,7 @@ def download_asset(asset, destination):
     retry(download, f"Download {asset['name']}")
 
 
-def unpack(archive_path, target, directories=None):
+def unpack(archive_path, target, directories=None, macos_app=False):
     with tempfile.TemporaryDirectory() as directory:
         stage = Path(directory)
         if archive_path.name.endswith(".zip"):
@@ -126,6 +126,16 @@ def unpack(archive_path, target, directories=None):
         if directories:
             for name in directories:
                 shutil.copytree(stage / name, target / name, dirs_exist_ok=True)
+            # Windows release archives omit the optional debug symbols.
+            if (stage / "symbols").is_dir():
+                shutil.copytree(stage / "symbols", target / "symbols", dirs_exist_ok=True)
+        elif macos_app and (stage / "mxu.app/Contents/MacOS").is_dir():
+            # MXU 2.12 ships a signed app instead of a bare executable.
+            # Our project builds its own app wrapper around the portable layout.
+            shutil.copytree(stage / "mxu.app/Contents/MacOS", target, dirs_exist_ok=True)
+            for item in stage.iterdir():
+                if item.is_file():
+                    shutil.copy2(item, target / item.name)
         else:
             shutil.copytree(stage, target, dirs_exist_ok=True)
 
@@ -137,8 +147,8 @@ def fetch_runtime(args):
     archive = args.cache / asset["name"]
     download_asset(asset, archive)
     # Keep checked-in schemas and project extensions untouched.
-    directories = ("bin", "include", "share", "symbols") if args.kind == "maafw" else None
-    unpack(archive, args.output, directories)
+    directories = ("bin", "include", "share") if args.kind == "maafw" else None
+    unpack(archive, args.output, directories, macos_app=args.kind == "mxu" and args.os == "macos")
 
 
 def fetch_schema(args):

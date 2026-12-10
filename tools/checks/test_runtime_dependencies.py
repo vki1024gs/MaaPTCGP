@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import tarfile
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -21,6 +22,38 @@ spec.loader.exec_module(runtime)
 
 
 class RuntimeDependenciesTests(unittest.TestCase):
+    def test_runtime_archive_without_optional_symbols(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive_path = root / "windows.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                for name in ("bin", "include", "share"):
+                    archive.writestr(f"{name}/file", "runtime")
+            target = root / "deps"
+            runtime.unpack(archive_path, target, ("bin", "include", "share"))
+            self.assertTrue((target / "bin/file").is_file())
+            self.assertFalse((target / "symbols").exists())
+
+    def test_macos_mxu_app_is_unwrapped_to_portable_layout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            binary = source / "mxu.app/Contents/MacOS/mxu"
+            binary.parent.mkdir(parents=True)
+            binary.write_text("executable")
+            binary.chmod(0o755)
+            (source / "LICENSE").write_text("license")
+            archive_path = root / "mxu.tar.gz"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                for item in source.iterdir():
+                    archive.add(item, arcname=item.name)
+            target = root / "MXU"
+            runtime.unpack(archive_path, target, macos_app=True)
+            self.assertEqual((target / "mxu").read_text(), "executable")
+            self.assertTrue(os.access(target / "mxu", os.X_OK))
+            self.assertTrue((target / "LICENSE").is_file())
+            self.assertFalse((target / "mxu.app").exists())
+
     def test_reject_prereleases_and_unexpected_release(self):
         for version in ("v6.0.0-beta.1", "latest", "../../main"):
             with self.assertRaises(ValueError):
