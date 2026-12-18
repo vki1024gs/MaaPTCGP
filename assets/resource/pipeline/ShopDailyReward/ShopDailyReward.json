@@ -32,9 +32,21 @@
                 ]
             }
         },
+        "pre_wait_freezes": {
+            "time": 500,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "timeout": 3000,
         "next": [
-            "ShopDailyReward_GetDailyReward",
-            "ShopDailyReward_NoDailyReward"
+            "ShopDailyReward_GetDailyReward"
+        ],
+        "on_error": [
+            "ShopDailyReward_FinishFlow"
         ]
     },
     "ShopDailyReward_EntryFlow": {
@@ -87,30 +99,33 @@
             }
         },
         "next": [
-            "ShopDailyReward_GetDailyRewardOK"
+            "ShopDailyReward_ClaimResultFlow"
         ]
     },
-    "ShopDailyReward_GetDailyRewardOK": {
-        "next": [
-            "[JumpBack]Common_ClickOkMID",
-            "[JumpBack]Common_CloseClick",
-            "ShopDailyReward_Finished"
-        ]
-    },
-    "ShopDailyReward_NoDailyReward": {
+    "ShopDailyReward_ClaimResultFlow": {
         "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    292,
-                    674,
-                    144,
-                    79
-                ],
-                "expected": [
-                    "已兌"
-                ]
-            }
+            "type": "DirectHit"
+        },
+        "pre_wait_freezes": {
+            "time": 500,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "timeout": 3000,
+        "next": [
+            "[JumpBack]Common_ClickOkMID"
+        ],
+        "on_error": [
+            "ShopDailyReward_FinishFlow"
+        ]
+    },
+    "ShopDailyReward_FinishFlow": {
+        "recognition": {
+            "type": "DirectHit"
         },
         "next": [
             "[JumpBack]Common_CloseClick",
